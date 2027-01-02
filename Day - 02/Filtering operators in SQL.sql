@@ -564,19 +564,225 @@ WHERE (customer_name NOT LIKE 'R%') AND (customer_name NOT LIKE 'A%');
 
 -- Level 1 – Basic
 -- 1. Find customers whose names do not start with A.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE 'A%';
 -- 2. Find customers whose names do not end with a.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE '%a';
 -- 3. Find customers whose names do not contain an.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE '%an%';
 -- 4. Find customers whose names do not start with R.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE 'R%';
 -- Level 2 – Intermediate
 -- 5. Find customers whose names do not contain ha.
+SELECT * FROM zomato_customers
+WHERE customer_name  NOT LIKE '%ha%';
 -- 6. Find customers whose names do not have exactly 5 characters.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE '_____';
+
+SELECT * FROM zomato_customers
+WHERE LENGTH(customer_name)=5;
 -- 7. Find Gold members whose names do not start with P.
+SELECT * FROM zomato_customers
+WHERE membership_type = 'Gold' AND customer_name NOT LIKE 'P%'; 
 -- 8. Find customers whose names neither start with A nor start with R.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE ('A%') AND customer_name NOT LIKE ('R%');
 -- Level 3 – Data Analyst thinking
 -- 9. Find customers whose names do not contain a and whose membership type is Gold.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE '%a%' AND membership_type ='Gold';
 -- 10. Find Active customers whose names do not start with S and do not end with a.
+SELECT * FROM zomato_customers
+WHERE account_status IN ('Active')
+AND customer_name NOT LIKE 'S%'
+AND customer_name NOT LIKE '%a'; 
 
 
+-- ILIKE Operator 🔎
+-- What is ILIKE?
+-- In PostgreSQL, ILIKE is used for case-insensitive pattern matching.
+-- It means PostgreSQL ignores the difference between uppercase and lowercase letters while searching.
+-- For example, these names begin with different cases:
+-- - Rahul
+-- - rahul
+-- - RAHUL
+-- - rAhUl
+-- Using ILIKE 'r%', PostgreSQL can match all of them.
+
+-- Syntax:-
+-- SELECT * FROM table_name
+-- WHERE column_name ILIKE 'pattern';
+-- Remember: ILIKE is a PostgreSQL-specific extension; it is not standard SQL.
+
+-- Example 1: Find customers whose names start with R or r.
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE 'r%';
+
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE 'R%';
+
+-- Example 2: Find customers whose names end with a or A.
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE '%A';
+
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE '%a';
+
+-- Example 3: Find customers whose names contain ah, regardless of case.
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE '%AH%';
+
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE '%Ah%';
+
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE '%aH%';
+
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE '%ah%';
+
+-- Example 4: Find customers whose names start with P and end with a, regardless of case.
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE 'p%a';
+
+-- Example 5: Find customers whose names do not start with R or r.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT ILIKE'R%';
+
+SELECT * FROM zomato_customers
+WHERE customer_name NOT ILIKE'r%';
+
+-- Level 1 – Basic
+-- 1. Find customers whose names start with a, regardless of case.
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE 'a%';
+-- 2. Find customers whose names end with a, regardless of case.
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE '%a';
+-- 3. Find customers whose names contain rah, regardless of case.
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE '%rah%';
+-- 4. Find customers whose names contain AN, regardless of case.
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE '%AN%';
+-- Level 2 – Intermediate
+-- 5. Find customers whose names do not start with r, regardless of case.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT ILIKE 'r%';
+-- 6. Find customers whose names do not contain ha, regardless of case.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT ILIKE '%ha%';
+-- 7. Find Gold members whose names start with p, regardless of case.
+SELECT * FROM zomato_customers
+WHERE membership_type='Gold' AND customer_name ILIKE 'p%';
+-- 8. Find customers whose names start with s or r, regardless of case.
+SELECT * FROM zomato_customers
+WHERE customer_name ILIKE 'r%' OR customer_name ILIKE 's%';
+-- Level 3 – Data Analyst thinking
+-- 9. Find Active customers whose names contain a, regardless of case.
+SELECT * FROM zomato_customers
+WHERE account_status = 'Active' AND customer_name ILIKE '%a%';
+-- 10. Find Gold members whose names do not end with a, regardless of case.
+SELECT * FROM zomato_customers
+WHERE membership_type = 'Gold' AND customer_name NOT ILIKE '%a';
 
 
+-- Combined Filtering
+-- What is Combined Filtering?
+-- Combined filtering means using multiple SQL conditions
+-- and operators together to get specific records from a table.
+-- In real-world Data Analyst work, we rarely filter data using only one condition.
+-- For example, Zomato wants to find:
+-- - Customers from Pune or Mumbai.
+-- - Who have Gold membership.
+-- - Whose spending is above ₹10,000.
+-- We can combine all these conditions in one query.
+
+-- 1.Combining IN + BETWEEN
+-- Example 1: Find customers from Pune or Mumbai whose spending is between ₹5,000 and ₹20,000.
+SELECT * FROM zomato_customers
+WHERE city IN ('Pune','Mumbai') and total_spent BETWEEN 5000 AND 20000;
+
+-- 2.Combining NOT IN + LIKE
+-- Example 2: Find customers who are not from Pune or Nashik and whose names start with R.
+SELECT * FROM zomato_customers
+WHERE city NOT IN ('Pune','Nashik') AND customer_name LIKE 'R%';
+
+-- 3.Combining ILIKE + AND
+-- Example 3: Find Active customers whose names contain a, regardless of uppercase or lowercase.
+SELECT * FROM zomato_customers
+WHERE account_status = 'Active' AND customer_name ILIKE '%A%';
+
+-- 4.Combining multiple conditions with parentheses
+
+--   Suppose Zomato wants customers who:
+-- - Are from Pune or Mumbai.
+-- - Have Gold membership.
+-- - Have placed more than 30 orders.
+SELECT * FROM zomato_customers
+WHERE (city = 'Pune'OR city = 'Mumbai') AND membership_type = 'Gold' AND total_orders>30;
+
+-- Example 4: Find Gold or Silver members who spent more than ₹10,000.
+SELECT * FROM zomato_customers
+WHERE membership_type IN('Gold','Silver') AND total_spent>10000;
+
+-- Example 5: Find customers who are Active, not from Nashik, and whose age is outside 22–30.
+SELECT * FROM zomato_customers
+WHERE account_status = 'Active' AND city NOT IN ('Nashik') AND age NOT BETWEEN 22 AND 30;
+
+-- Example 6: Find customers whose names start with A or R, regardless of case, and who have Gold membership.
+SELECT * FROM zomato_customers
+WHERE (customer_name ILIKE 'A%' OR customer_name ILIKE 'R%') AND membership_type='Gold';
+
+-- Level 1 – Basic
+-- 1. Find customers from Pune or Mumbai who have Gold membership.
+SELECT * FROM zomato_customers
+WHERE (city='Pune'OR city='Mumbai') AND membership_type='Gold';
+-- 2. Find customers whose age is between 22 and 30 and whose account status is Active.
+SELECT * FROM zomato_customers
+WHERE age BETWEEN 22 AND 30 AND account_status='Active';
+-- 3. Find customers who are not from Nashik or Nagpur and have spent more than ₹10,000.
+SELECT * FROM zomato_customers
+WHERE city NOT IN('Nashik','Nagpur') AND total_spent>10000;
+-- Level 2 – Intermediate
+-- 4. Find Gold or Silver members whose total orders are between 30 and 80.
+SELECT * FROM zomato_customers
+WHERE membership_type IN ('Gold','Silver') And total_orders BETWEEN 30 AND 80;
+-- 5. Find customers whose names start with A or R (case-insensitive) and whose city is Pune.
+SELECT * FROM zomato_customers
+WHERE (customer_name ILIKE 'a%' OR customer_name ILIKE 'r%') AND city = 'Pune';
+-- 6. Find Active customers whose spending is outside ₹5,000–₹15,000.
+SELECT * FROM zomato_customers
+WHERE account_status='Active' AND total_spent NOT BETWEEN 5000 AND 15000;
+-- 7. Find customers whose names do not contain a (case-insensitive) and whose membership is Gold or Silver.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT ILIKE '%a%' AND membership_type IN ('Gold','Silver');
+-- Level 3 – Data Analyst thinking
+-- 8. Find Gold members from Pune or Mumbai whose age is between 22 and 30 and whose total orders are above 40.
+SELECT * FROM zomato_customers
+WHERE membership_type='Gold'
+AND (city = 'Pune' OR city ='Mumbai') 
+AND age BETWEEN 22 AND 30
+AND total_orders>40;
+-- 9. Find Active customers who are not from Pune or Nashik, whose spending
+--    is above ₹10,000, and whose names start with S or R (case-insensitive).
+SELECT * FROM zomato_customers
+WHERE account_status='Active'
+AND city NOT IN ('Pune','Nashik')
+AND total_spent>10000 
+AND (customer_name ILIKE 'S%' OR customer_name ILIKE 'r%');
+-- 10. Find customers who:
+-- - Have Gold membership.
+-- - Are not from Mumbai.
+-- - Have total orders between 20 and 70.
+-- - Have names that do not end with a (case-insensitive).
+SELECT * FROM zomato_customers
+WHERE membership_type='Gold'
+AND city NOT IN ('Mumbai')
+AND total_orders BETWEEN 20 AND 70
+AND customer_name NOT ILIKE '%a';
 
