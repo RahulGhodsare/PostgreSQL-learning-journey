@@ -292,3 +292,291 @@ WHERE signup_date BETWEEN '2023-07-01' AND '2023-12-31' AND membership_type = 'G
 -- 10. Find customers aged between 22 and 30, excluding those from Nashik.
 SELECT * FROM zomato_customers
 WHERE age BETWEEN 22 AND 30 AND city <> 'Nashik';
+
+
+-- NOT BETWEEN Operator
+-- 1. What is NOT BETWEEN?
+-- NOT BETWEEN is used to find values that are outside a specified range.
+-- Remember:
+-- - BETWEEN → Values inside the range.
+-- - NOT BETWEEN → Values outside the range.
+-- Syntax:-
+-- SELECT * FROM table_name
+-- WHERE column_name NOT BETWEEN start_value AND end_value;
+
+-- Imagine Zomato wants to find customers who have spent either less than ₹5,000 or more than ₹15,000.
+-- Without NOT BETWEEN:
+SELECT *
+FROM zomato_customers
+WHERE total_spent < 5000
+OR total_spent > 15000;
+
+-- Using NOT BETWEEN:
+SELECT *
+FROM zomato_customers
+WHERE total_spent NOT BETWEEN 5000 AND 15000;
+
+-- Example 1: Find customers younger than 22 or older than 28.
+SELECT * FROM zomato_customers
+WHERE age NOT BETWEEN 22 AND 28;
+-- This excludes ages 22 through 28, including both endpoints.
+
+-- Example 2: Find customers who have placed fewer than 20 or more than 50 orders.
+SELECT * FROM zomato_customers
+WHERE total_orders NOT BETWEEN 20 AND 50;
+
+-- Example 3: Find customers whose spending is outside ₹10,000–₹25,000.
+SELECT * FROM zomato_customers
+WHERE total_spent NOT BETWEEN 10000 AND 25000;
+
+-- Example 4: Find customers who signed up outside January–June 2024.
+SELECT * FROM zomato_customers								-- this is DD-MM-YYYY format this not use in SQL
+WHERE signup_date NOT BETWEEN '01-01-2024' AND '30-06-2024';-- it give result but it is confusing in DD&MM
+
+SELECT * FROM zomato_customers -- ISO 8601 standard certified this is no longer confution it means alweas YYYY-MM-DD 
+WHERE signup_date NOT BETWEEN '2024-01-01' AND '2024-06-30'; -- no longer confution to user and SQL
+
+-- Understand the difference
+-- Suppose we have these ages:
+-- 18, 20, 22, 25, 28, 30, 35
+
+-- BETWEEN 22 AND 28
+-- 18, 20, 22, 25, 28, 30, 35
+-- Included: 22, 25, 28
+
+-- NOT BETWEEN 22 AND 28
+-- 18, 20, 22, 25, 28, 30, 35
+-- Included: 18, 20, 30, 35
+
+-- Level 1 – Basic
+-- 1. Find customers whose age is NOT between 22 and 28.
+SELECT * FROM zomato_customers
+WHERE age NOT BETWEEN 22 AND 28;
+SELECT * FROM zomato_customers
+WHERE age BETWEEN 22 AND 28;
+-- 2. Find customers whose total orders are NOT between 20 and 50.
+SELECT * FROM zomato_customers
+WHERE total_orders NOT BETWEEN 20 AND 50;
+SELECT * FROM zomato_customers
+WHERE total_orders BETWEEN 20 AND 50;
+-- 3. Find customers whose total spending is NOT between ₹5,000 and ₹15,000.
+SELECT * FROM zomato_customers
+WHERE total_spent NOT BETWEEN 5000 AND 15000;
+SELECT * FROM zomato_customers
+WHERE total_spent BETWEEN 5000 AND 15000;
+-- 4. Find customers whose signup date is NOT between January 1 and June 30, 2024.
+SELECT * FROM zomato_customers
+WHERE signup_date NOT BETWEEN '2024-01-01' AND '2024-06-30';
+SELECT * FROM zomato_customers
+WHERE signup_date BETWEEN '2024-01-01' AND '2024-06-30';
+-- Level 2 – Intermediate
+-- 5. Find Gold members whose age is NOT between 22 and 30.
+SELECT * FROM zomato_customers
+WHERE membership_type = 'Gold' AND age NOT BETWEEN 22 AND 30;
+SELECT * FROM zomato_customers
+WHERE membership_type = 'Gold' AND age BETWEEN 22 AND 30;
+-- 6. Find Active customers whose spending is NOT between ₹10,000 and ₹25,000.
+SELECT * FROM zomato_customers
+WHERE account_status = 'Active' AND total_spent NOT BETWEEN 10000 AND 25000;
+SELECT * FROM zomato_customers
+WHERE account_status = 'Active' AND total_spent BETWEEN 10000 AND 25000;
+-- 7. Find customers from Pune or Mumbai whose total orders are NOT between 20 and 70.
+SELECT * FROM zomato_customers
+WHERE city IN ('Pune','Mumbai') AND total_orders NOT BETWEEN 20 AND 70;
+SELECT * FROM zomato_customers
+WHERE city IN ('Pune','Mumbai') AND total_orders BETWEEN 20 AND 70;
+-- Level 3 – Data Analyst thinking
+-- 8. Find customers whose spending is outside ₹15,000–₹30,000 AND whose orders are outside 20–50.
+SELECT * FROM zomato_customers
+WHERE (total_spent NOT BETWEEN 15000 AND 30000) AND (total_orders NOT BETWEEN 20 AND 50);
+SELECT * FROM zomato_customers
+WHERE (total_spent BETWEEN 15000 AND 30000) AND (total_orders BETWEEN 20 AND 50);
+-- 9. Find customers who signed up outside July–December 2023 and have Gold membership.
+SELECT * FROM zomato_customers
+WHERE (signup_date NOT BETWEEN '2023-07-01' AND '2023-12-31') AND (membership_type='Gold');
+SELECT * FROM zomato_customers
+WHERE (signup_date BETWEEN '2023-07-01' AND '2023-12-31') AND (membership_type='Gold');
+-- 10. Find customers whose age is NOT between 22 and 30, excluding customers from Nashik.
+SELECT * FROM zomato_customers
+WHERE (age NOT BETWEEN 22 AND 30) AND city <> 'Nashik';
+SELECT * FROM zomato_customers
+WHERE (age BETWEEN 22 AND 30) AND city <> 'Nashik';
+
+
+-- LIKE Operator 🔎
+-- What is LIKE?
+-- LIKE is used to search for a particular pattern in text values.
+-- For example, suppose Zomato wants to find customers whose names start with the letter R.
+-- Instead of checking every customer manually, we can use LIKE.
+-- Syntax:-
+-- SELECT * FROM table_name
+-- WHERE column_name LIKE 'pattern';
+
+-- Understanding wildcards
+-- PostgreSQL provides two important wildcards for LIKE.
+-- A. Percentage sign %
+-- % means zero or more characters.
+
+-- Examples using customer_name
+
+-- R%
+-- Starts with R
+-- Rahul, Rohan, Raj
+
+-- %a
+-- Ends with a
+-- Priya, Sneha, Neha
+
+-- %ah%
+-- Contains ah anywhere
+-- Rahul, Sahil
+
+-- %ul
+-- Ends with ul
+-- Rahul
+
+-- B. Underscore _
+-- _ means exactly one character.
+
+-- Pattern	---------->Meaning
+
+-- R_hul	----->R, any one character, hul
+-- A_it	----->A, any one character, it
+-- ____	----->Exactly 4 characters
+-- Remember:
+-- - % = zero or more characters.
+-- - _ = exactly one character.
+
+-- Example 1: Find customers whose names start with R.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE 'R%';
+
+-- Example 2: Find customers whose names end with a.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE '%a';
+
+-- Example 3: Find customers whose names contain ah.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE '%ah%';
+
+-- Example 4: Find customers whose names have exactly 5 characters.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE '_____'; -- need 1 _ for space between name like rahul=5,sharma=6 but_ is 12 
+										-- one space also include in this name
+
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE 'R_hul_______'; -- for searching name space also inlude 
+
+-- Example 5: Find customers whose names start with A and end with t.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE 'A%t';
+
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE 'R%a';
+
+-- Important PostgreSQL point 
+-- LIKE is case-sensitive.
+
+-- WHERE customer_name LIKE 'r%';
+-- This searches for lowercase r, not uppercase R.
+
+-- Level 1 – Basic
+-- 1. Find customers whose names start with A.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE 'A%';
+-- 2. Find customers whose names end with a.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE '%a';
+-- 3. Find customers whose names contain an.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE '%an%';
+-- 4. Find customers whose names start with R and end with l.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE 'R%l';
+-- Level 2 – Intermediate
+-- 5. Find customers whose names have exactly 5 characters.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE '_____';
+
+SELECT * FROM zomato_customers
+WHERE LENGTH(customer_name) = 5;
+-- 6. Find customers whose names have exactly 6 characters.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE '______';
+-- 7. Find customers whose names contain ha anywhere.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE '%ha%';
+-- 8. Find customers whose names start with P and contain a.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE 'P%a%';
+-- Level 3 – Data Analyst thinking
+-- 9. Find customers whose names start with S or R using pattern matching.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE ('S%') OR customer_name LIKE ('R%');
+-- 10. Find customers whose names contain a and whose membership type is Gold.
+SELECT * FROM zomato_customers
+WHERE customer_name LIKE '%a%' AND membership_type='Gold';
+
+
+-- NOT LIKE Operator 🔎
+-- 1. What is NOT LIKE?
+-- NOT LIKE is used to exclude text values that match a given pattern.
+-- Syntax:-
+-- SELECT * FROM table_name
+-- WHERE column_name NOT LIKE 'pattern';
+
+-- NOT LIKE is also case-sensitive.
+
+-- For example:
+-- Suppose Zomato wants to find customers whose names do not start with R.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE 'R%';
+
+-- Example 2: Find customers whose names do not end with a.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE '%a';
+
+-- Example 3: Find customers whose names do not contain ah.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE '%ah%';
+
+-- Example 4: Find customers whose names do not start with A.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE 'A%';
+
+-- Example 5: Find customers whose names do not have exactly 5 characters.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE '_____';
+
+SELECT * FROM zomato_customers
+WHERE LENGTH(customer_name)=5;
+
+-- Combining NOT LIKE with AND and OR
+-- You can combine NOT LIKE with other conditions.
+
+-- Example 6: Find customers whose names do not start with R and whose membership is Gold.
+SELECT * FROM zomato_customers
+WHERE customer_name NOT LIKE 'R%' AND membership_type ='Gold';
+
+-- Example 7: Find customers whose names do not start with A or R.
+SELECT * FROM zomato_customers
+WHERE (customer_name NOT LIKE 'R%') AND (customer_name NOT LIKE 'A%');
+
+-- Level 1 – Basic
+-- 1. Find customers whose names do not start with A.
+-- 2. Find customers whose names do not end with a.
+-- 3. Find customers whose names do not contain an.
+-- 4. Find customers whose names do not start with R.
+-- Level 2 – Intermediate
+-- 5. Find customers whose names do not contain ha.
+-- 6. Find customers whose names do not have exactly 5 characters.
+-- 7. Find Gold members whose names do not start with P.
+-- 8. Find customers whose names neither start with A nor start with R.
+-- Level 3 – Data Analyst thinking
+-- 9. Find customers whose names do not contain a and whose membership type is Gold.
+-- 10. Find Active customers whose names do not start with S and do not end with a.
+
+
+
+
+
